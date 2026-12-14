@@ -70,17 +70,17 @@ class GraphqlSettingTest extends GraphqlTestAbstract
             mutation($input: JSON!) {
                 saveCmsSettings(input: $input) { key value overridden }
             }
-        ', ['input' => json_encode( ['cms.navdepth' => 5, 'cms.test.token' => 'tenant-secret'] )] );
+        ', ['input' => json_encode( ['cms.navdepth' => 4, 'cms.test.token' => 'tenant-secret'] )] );
 
         $this->assertNull( $response->json( 'errors' ), $response->getContent() );
         $items = collect( $response->json( 'data.saveCmsSettings' ) )->keyBy( 'key' )
             ->map( fn( $item ) => array_map( fn( $value ) => is_string( $value ) ? json_decode( $value, true ) ?? $value : $value, $item ) );
 
-        $this->assertSame( 5, $items['cms.navdepth']['value'] );
+        $this->assertSame( 4, $items['cms.navdepth']['value'] );
         $this->assertTrue( $items['cms.navdepth']['overridden'] );
         $this->assertTrue( $items['cms.test.token']['value'] );
         $this->assertStringNotContainsString( 'tenant-secret', $response->getContent() );
-        $this->assertSame( 5, Settings::get( 'cms.navdepth' ) );
+        $this->assertSame( 4, Settings::get( 'cms.navdepth' ) );
         $this->assertSame( 'tenant-secret', Settings::get( 'cms.test.token' ) );
     }
 
@@ -110,7 +110,7 @@ class GraphqlSettingTest extends GraphqlTestAbstract
             mutation($input: JSON!) {
                 saveCmsSettings(input: $input) { key }
             }
-        ', ['input' => '{"cms.navdepth":5}'] );
+        ', ['input' => '{"cms.navdepth":4}'] );
 
         $this->assertNotNull( $response->json( 'errors' ) );
         $this->assertSame( 3, Settings::get( 'cms.navdepth' ) );
@@ -125,7 +125,7 @@ class GraphqlSettingTest extends GraphqlTestAbstract
             mutation($input: JSON!) {
                 saveCmsSettings(input: $input) { key }
             }
-        ', ['input' => '{"cms.navdepth":5}'] );
+        ', ['input' => '{"cms.navdepth":4}'] );
 
         $this->assertNotNull( $response->json( 'errors' ) );
         $this->assertSame( 3, Settings::get( 'cms.navdepth' ) );
